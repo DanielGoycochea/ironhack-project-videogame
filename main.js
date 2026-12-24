@@ -1,8 +1,3 @@
-$(document).ready(function(){
-  console.log( "ready!" );
-});
-
-
 function instrucciones(){
  $("#boton-player1").addClass("none")
  $("#boton-player2").addClass("none")

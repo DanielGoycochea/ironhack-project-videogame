@@ -6,9 +6,10 @@ function generateVampiros() {
   obstacles.push(vampiro);
 }
 function drawVampiros() {
-  obstacles.forEach(function (obstacle) {
-    obstacle.draw();
-  });
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    obstacles[i].draw();
+    if (obstacles[i].x > canvas.width) obstacles.splice(i, 1);
+  }
 }
 
 function generateLobos() {
@@ -19,9 +20,12 @@ function generateLobos() {
   obstaclesLobos.push(lobos);
 }
 function drawLobos() {
-  obstaclesLobos.forEach(function (obstaclesLobos) {
-    obstaclesLobos.draw();
-  });
+  for (let i = obstaclesLobos.length - 1; i >= 0; i--) {
+    obstaclesLobos[i].draw();
+    if (obstaclesLobos[i].x + obstaclesLobos[i].width < 0) {
+      obstaclesLobos.splice(i, 1);
+    }
+  }
 }
 function generateMomia() {
   if (!(frames % 100 === 0)) return;
@@ -30,9 +34,12 @@ function generateMomia() {
   obstaclesMomia.push(momia);
 }
 function drawMomia() {
-  obstaclesMomia.forEach(function (obstaclesMomia) {
-    obstaclesMomia.draw();
-  });
+  for (let i = obstaclesMomia.length - 1; i >= 0; i--) {
+    obstaclesMomia[i].draw();
+    if (obstaclesMomia[i].x + obstaclesMomia[i].width < 0) {
+      obstaclesMomia.splice(i, 1);
+    }
+  }
 }
 
 function generateBalas() {
@@ -40,21 +47,9 @@ function generateBalas() {
   balas.push(bala);
 }
 
-function drawBalas() {
-  balas.forEach(function (bala) {
-    bala.draw();
-  });
-}
-
 function generateBalasIzq() {
   let balaIzq = new BalaIzq();
   balas.push(balaIzq);
-}
-
-function drawBalasIzq() {
-  balas.forEach(function (balaIzq) {
-    balaIzq.draw();
-  });
 }
 
 function generateBalasUp() {
@@ -62,21 +57,23 @@ function generateBalasUp() {
   balas.push(balaUp);
 }
 
-function drawBalasUp() {
-  balas.forEach(function (balaUp) {
-    balaUp.draw();
-  });
-}
-
 function generateBalasDown() {
   let balaDown = new BalaDown();
   balas.push(balaDown);
 }
 
-function drawBalasDown() {
-  balas.forEach(function (balaDown) {
-    balaDown.draw();
-  });
+function drawBalas() {
+  for (let i = balas.length - 1; i >= 0; i--) {
+    balas[i].draw();
+    if (
+      balas[i].x + balas[i].width < 0 ||
+      balas[i].x > canvas.width ||
+      balas[i].y + balas[i].height < 0 ||
+      balas[i].y > canvas.height
+    ) {
+      balas.splice(i, 1);
+    }
+  }
 }
 
 function isTouching(a, b) {
@@ -89,47 +86,34 @@ function isTouching(a, b) {
 }
 
 function checkColition() {
-  obstacles.forEach(function (vampiro, vI) {
-    if (isTouching(vampiro, player)) {
-      obstacles.splice(vI, 1);
+  const enemyGroups = [obstacles, obstaclesLobos, obstaclesMomia];
+
+  enemyGroups.forEach(function (enemies) {
+    for (let enemyIndex = enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
+      if (!isTouching(enemies[enemyIndex], player)) continue;
+      enemies.splice(enemyIndex, 1);
       life--;
     }
   });
-  obstaclesMomia.forEach(function (lobo, lI) {
-    if (isTouching(lobo, player)) {
-      obstaclesMomia.splice(lI, 1);
-      life--;
+
+  for (let bulletIndex = balas.length - 1; bulletIndex >= 0; bulletIndex--) {
+    let bulletHit = false;
+
+    enemyGroups.forEach(function (enemies) {
+      if (bulletHit) return;
+      for (let enemyIndex = enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
+        if (!isTouching(balas[bulletIndex], enemies[enemyIndex])) continue;
+        enemies.splice(enemyIndex, 1);
+        bulletHit = true;
+        break;
+      }
+    });
+
+    if (bulletHit) {
+      balas.splice(bulletIndex, 1);
+      score++;
     }
-  });
-  obstaclesLobos.forEach(function (lobo, lI) {
-    if (isTouching(lobo, player)) {
-      obstaclesLobos.splice(lI, 1);
-      life--;
-    }
-  });
-  balas.forEach(function (bala, bI) {
-    obstaclesMomia.forEach(function (momia, mI) {
-      if (isTouching(bala, momia)) {
-        balas.splice(bI, 1);
-        obstaclesMomia.splice(mI, 1);
-        score++;
-      }
-    });
-    obstaclesLobos.forEach(function (lobo, lI) {
-      if (isTouching(bala, lobo)) {
-        balas.splice(bI, 1);
-        obstaclesLobos.splice(lI, 1);
-        score++;
-      }
-    });
-    obstacles.forEach(function (vampiro, vI) {
-      if (isTouching(bala, vampiro)) {
-        obstacles.splice(vI, 1);
-        balas.splice(bI, 1);
-        score++;
-      }
-    });
-  });
+  }
 }
 
 function drawScore() {
@@ -145,14 +129,12 @@ function drawlive() {
 }
 
 function gameOver() {
-  let puntajes = [];
   let handleAudio = document.getElementById("sound");
   if (life <= 0) {
-    clearInterval(interval);
+    window.cancelAnimationFrame(interval);
     ctx.font = "bold 40px Orbitron";
     ctx.fillStyle = "white";
     ctx.fillText("GAME OVER!", canvas.height / 2 + 20, 300);
-    puntajes.push(score);
     handleAudio.setAttribute("src", "../../music/Mario-Muerte.mp3");
   }
 }

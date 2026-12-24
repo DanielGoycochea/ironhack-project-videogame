@@ -1,39 +1,42 @@
 
 addEventListener('keydown', function(e){
-   
-  if (e.keyCode===87){
+  if (["w","W","s","S","a","A","d","D","g","G","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) {
+    e.preventDefault();
+  }
+
+  if (e.key==="w" || e.key==="W"){
      player.moveUp()
   
-   }else if (e.keyCode===83){
+   }else if (e.key==="s" || e.key==="S"){
     player. moveDown()
    }
 
-    else if(e.keyCode===65){
+    else if(e.key==="a" || e.key==="A"){
       player.moveLeft()
     }
-    else if(e.keyCode===68){
+    else if(e.key==="d" || e.key==="D"){
       player.moveRight()
     }
-    else if(e.keyCode===71){
+    else if(e.key==="g" || e.key==="G"){
       generateBalas();
     }
 
     
-    if (e.keyCode===38){
+    if (e.key==="ArrowUp"){
       player2.moveUp()
    
-    }else if (e.keyCode===40){
+    }else if (e.key==="ArrowDown"){
      player2. moveDown()
     }
  
-     else if(e.keyCode===37){
+     else if(e.key==="ArrowLeft"){
        player2.moveLeft()
      }
-     else if(e.keyCode===39){
+     else if(e.key==="ArrowRight"){
        player2.moveRight()
      }
       
-     else if(e.keyCode===32){
+     else if(e.key===" "){
        generateBalasIzq();
      }
  

@@ -126,7 +126,7 @@ function Bala(){
   this.bala.src ="../../Images/Bill_Bala_New_Super_Mario_Bros..png";
   this.draw = function (){
       this.x+=5;
-      ctx.drawImage(this.bala,this.x, this.y, this.width, this.height)
+      dibujarBalaOrientada(this.bala, this.x, this.y, this.width, this.height, "derecha")
   }
   
 }
@@ -140,7 +140,7 @@ function BalaIzq(){
   this.balaIzq.src ="../../Images/Bill_Bala_New_Super_Mario_Bros..png";
   this.draw = function (){
       this.x-=5;
-      ctx.drawImage(this.balaIzq,this.x, this.y, this.width, this.height)
+      dibujarBalaOrientada(this.balaIzq, this.x, this.y, this.width, this.height, "izquierda")
   }
   
 }
@@ -154,7 +154,7 @@ function BalaUp(){
   this.balaUp.src ="../../Images/Bill_Bala_New_Super_Mario_Bros..png";
   this.draw = function (){
       this.y-=5;
-      ctx.drawImage(this.balaUp,this.x, this.y, this.width, this.height)
+      dibujarBalaOrientada(this.balaUp, this.x, this.y, this.width, this.height, "arriba")
   }
   
 }
@@ -168,7 +168,7 @@ function BalaDown(){
   this.balaDown.src ="../../Images/Bill_Bala_New_Super_Mario_Bros..png";
   this.draw = function (){
       this.y+=5;
-      ctx.drawImage(this.balaDown,this.x, this.y, this.width, this.height)
+      dibujarBalaOrientada(this.balaDown, this.x, this.y, this.width, this.height, "abajo")
   }
   
 }

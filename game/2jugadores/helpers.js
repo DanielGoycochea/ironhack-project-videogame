@@ -7,9 +7,10 @@ function generateVampiros() {
  
 }
 function drawVampiros() {
-  obstacles.forEach(function(obstacle) {
-  obstacle.draw()
-  })
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    obstacles[i].draw();
+    if (obstacles[i].x > canvas.width) obstacles.splice(i, 1);
+  }
 }
 
 function generateLobos() {
@@ -21,9 +22,12 @@ function generateLobos() {
  
 }
 function drawLobos() {
-  obstaclesLobos.forEach(function(obstaclesLobos) {
-    obstaclesLobos.draw()
-  })
+  for (let i = obstaclesLobos.length - 1; i >= 0; i--) {
+    obstaclesLobos[i].draw();
+    if (obstaclesLobos[i].x + obstaclesLobos[i].width < 0) {
+      obstaclesLobos.splice(i, 1);
+    }
+  }
 }
 function generateMomia() {
   if(!(frames % 100 === 0)) return
@@ -44,23 +48,23 @@ function generateBalas(){
   balas.push(bala);
 }
 
-function drawBalas(){
-  balas.forEach(function(bala){
-  bala.draw();
-})
-  
-}
-
 function generateBalasIzq(){
   let balaIzq = new BalaIzq()
   balas.push(balaIzq);
 }
 
-function drawBalasIzq(){
-  balas.forEach(function(balaIzq){
-  balaIzq.draw();
-})
-
+function drawBalas(){
+  for (let i = balas.length - 1; i >= 0; i--) {
+    balas[i].draw();
+    if (
+      balas[i].x + balas[i].width < 0 ||
+      balas[i].x > canvas.width ||
+      balas[i].y + balas[i].height < 0 ||
+      balas[i].y > canvas.height
+    ) {
+      balas.splice(i, 1);
+    }
+  }
 }
 
 function isTouching (a,b){
@@ -72,60 +76,38 @@ function isTouching (a,b){
      }
 
      function checkColition(){
-       balas.forEach(function(bala,bI){
-         obstacles.forEach(function (vampiro,vI){
-          if (isTouching(bala, vampiro)){
-            console.log('muere vampiro')
-           obstacles.splice(vI,1)
-           balas.splice(bI,1)
-            score++
-          } });
+       const enemyGroups = [obstacles, obstaclesLobos];
+
+       enemyGroups.forEach(function (enemies) {
+         for (let enemyIndex = enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
+           if (
+             isTouching(enemies[enemyIndex], player) ||
+             isTouching(enemies[enemyIndex], player2)
+           ) {
+             enemies.splice(enemyIndex, 1);
+             life--;
+           }
+         }
        });
 
-     
+       for (let bulletIndex = balas.length - 1; bulletIndex >= 0; bulletIndex--) {
+         let bulletHit = false;
 
-       obstacles.forEach(function(vampiro,vI){
-         if (isTouching(vampiro,player)){
-          obstacles.splice(vI,1)
-          console.log ("me toco el vampiro")
-          life--
+         enemyGroups.forEach(function (enemies) {
+           if (bulletHit) return;
+           for (let enemyIndex = enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
+             if (!isTouching(balas[bulletIndex], enemies[enemyIndex])) continue;
+             enemies.splice(enemyIndex, 1);
+             bulletHit = true;
+             break;
+           }
+         });
+
+         if (bulletHit) {
+           balas.splice(bulletIndex, 1);
+           score++;
          }
-       })
-       
-       obstacles.forEach(function(vampiro,vI){
-        if (isTouching(vampiro,player2)){
-         obstacles.splice(vI,1)
-         console.log ("me toco el vampiro")
-         life--
-        }
-      })
-
-       balas.forEach(function(bala,bI){
-        obstaclesLobos.forEach(function (lobo,lI){
-         if (isTouching(bala, lobo)){
-           console.log('muere lobo')
-            balas.splice(bI,1)
-            obstaclesLobos.splice(lI,1)
-            score++
-
-         } });
-      });
-        obstaclesLobos.forEach(function(lobo,lI){
-         if (isTouching(lobo,player)){
-       console.log ("me toco el Lobo") 
-          obstaclesLobos.splice(lI,1)
-          life--; 
-        }
-    }) 
-    
-
-    obstaclesLobos.forEach(function(lobo,lI){
-      if (isTouching(lobo,player2)){
-      console.log ("me toco el Lobo") 
-      obstaclesLobos.splice(lI,1)
-      life--; 
-     }
-    }) 
+       }
      }
        
   function drawScore(){
@@ -144,30 +126,11 @@ function isTouching (a,b){
   function gameOver(){
   
   if (life <= 0){
-      clearInterval(interval)
+      window.cancelAnimationFrame(interval)
       ctx.font = "bold 40px Orbitron";
 	  	ctx.fillStyle = "white";
 		  ctx.fillText("GAME OVER!", canvas.height/2+150, 300);
     }
   }
 
-  /*function win(){
-  
-    if (score >= 100){
-        clearInterval(interval)
-        ctx.font = "bold 60px Orbitron";
-        ctx.fillStyle = "white";
-        ctx.fillText("GANASTE!", canvas.height/2, 300);
-      }
-    }*/
 
-  	$('#reintentar').click(function(){
-      life = 3;
-      score = 0;
-      obstacles.length = 0;
-      obstaclesLobos.length = 0;
-      if(clearInterval(interval))
-      interval = setInterval(update, 1000/60);
-      
-    });
-     
