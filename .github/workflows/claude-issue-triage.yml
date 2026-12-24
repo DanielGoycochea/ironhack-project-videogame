@@ -35,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -168,7 +168,7 @@ jobs:
           fi
 
       - name: Guardar el diagnóstico como archivo .md
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: diagnostico-issue-${{ github.event.issue.number }}
           path: diagnosis.md
