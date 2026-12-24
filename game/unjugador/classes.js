@@ -63,8 +63,14 @@ function Vampiros( y, type){
   this.img2 = new Image();
   this.img2.src = '../../Images/vampiroalas.png' 
   this.anima = true;
+  this.animFrames = 0;
+  this.animSpeed = 25 + Math.floor(Math.random() * 40);
   this.draw = function(){
-  this.anima = !this.anima;
+  this.animFrames++;
+  if(this.animFrames >= this.animSpeed){
+    this.anima = !this.anima;
+    this.animFrames = 0;
+  }
   this.x++;
     if(type){
       if(this.anima){
@@ -87,9 +93,15 @@ function Lobos( y, type){
   this.img.src = '../../Images/hombre_lobo2.png'
   this.img2 = new Image()
   this.img2.src= '../../Images/hombre1.png'
-  this.anima = true  
+  this.anima = true
+  this.animFrames = 0;
+  this.animSpeed = 25 + Math.floor(Math.random() * 40);
   this.draw = function(){
-    this.anima = !this.anima;
+    this.animFrames++;
+    if(this.animFrames >= this.animSpeed){
+      this.anima = !this.anima;
+      this.animFrames = 0;
+    }
     this.x--;
     if(type){
       if(this.anima){
